@@ -47,15 +47,15 @@ const questions = [
 ];
 
 const answers = [
-  "mandler",
-  "skjærtorsdag",
-  "au",
-  "ukjent",
-  "nrk",
-  "storbritannia",
-  "20",
-  "fredag",
-  "solo"
+  ["mandel","mandler"],
+  ["skjærtorsdag","skjaertorsdag"],
+  ["au"],
+  ["ukjent","begge","vet ikke"],
+  ["nrk"],
+  ["storbritannia","england","uk"],
+  ["20","tjue"],
+  ["fredag"],
+  ["solo"]
 ];
 
 const locations = [
@@ -70,23 +70,51 @@ const locations = [
   [63.59325, 10.08928]
 ];
 
+// gjør tekst mer tolerant
+function normalize(text) {
+  return text
+    .toLowerCase()
+    .replace(/[åä]/g,"a")
+    .replace(/ø/g,"o")
+    .replace(/æ/g,"ae")
+    .trim();
+}
+
+function isCorrect(user, correctList) {
+  let u = normalize(user);
+  return correctList.some(a => u.includes(normalize(a)));
+}
+
 function startGame() {
   document.querySelector("button").style.display = "none";
-  document.getElementById("status").innerText = "Gå til første post 📍";
+  document.getElementById("status").innerText = "Starter GPS... 📍";
 
-  navigator.geolocation.watchPosition(pos => {
-    let lat = pos.coords.latitude;
-    let lon = pos.coords.longitude;
+  if (!navigator.geolocation) {
+    alert("GPS støttes ikke 😢");
+    return;
+  }
 
-    let target = locations[current];
+  navigator.geolocation.getCurrentPosition(
+    function(position) {
+      alert("GPS aktivert! 🎉");
 
-    let dist = getDistance(lat, lon, target[0], target[1]);
+      navigator.geolocation.watchPosition(pos => {
+        let lat = pos.coords.latitude;
+        let lon = pos.coords.longitude;
 
-    if (dist < 50 && !answered) {
-      showQuestion();
-      answered = true;
+        let target = locations[current];
+        let dist = getDistance(lat, lon, target[0], target[1]);
+
+        if (dist < 50 && !answered) {
+          showQuestion();
+          answered = true;
+        }
+      });
+    },
+    function(error) {
+      alert("Du må tillate posisjon for at spillet skal funke 📍");
     }
-  });
+  );
 }
 
 function showQuestion() {
@@ -95,9 +123,9 @@ function showQuestion() {
 }
 
 function submitAnswer() {
-  let user = document.getElementById("answer").value.toLowerCase();
+  let user = document.getElementById("answer").value;
 
-  if (user.includes(answers[current])) {
+  if (isCorrect(user, answers[current])) {
     points += 10;
     alert("Riktig! 🎉");
   } else {
