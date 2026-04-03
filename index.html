@@ -1,0 +1,140 @@
+<!DOCTYPE html>
+<html lang="no">
+<head>
+<meta charset="UTF-8">
+<title>🐣 Påskejakt 2026</title>
+
+<style>
+body { font-family: Arial; text-align: center; background: #fff8dc; }
+button { padding: 15px; font-size: 18px; margin: 10px; }
+.hidden { display: none; }
+</style>
+</head>
+
+<body>
+
+<h1>🐣 Påskejakt 2026 🐰</h1>
+<p id="status">Trykk start for å begynne!</p>
+<button onclick="startGame()">Start</button>
+
+<div id="quiz" class="hidden">
+  <h2 id="question"></h2>
+  <input id="answer" placeholder="Skriv svar her">
+  <br>
+  <button onclick="submitAnswer()">Svar</button>
+</div>
+
+<div id="result" class="hidden">
+  <h2>🎉 Ferdig!</h2>
+  <p id="score"></p>
+</div>
+
+<script>
+let points = 0;
+let current = 0;
+let answered = false;
+
+const questions = [
+  "Hva er hovedingrediensen i marsipan?",
+  "Hva kalles torsdagen før langfredag?",
+  "Hva er det kjemiske symbolet for gull?",
+  "Hva kom først – høna eller egget?",
+  "Hvilken norsk TV-kanal er kjent for påskekrim hvert år?",
+  "Hvilket land er kjent for å ha oppfunnet sjokoladeplaten?",
+  "Hvor mange appelsiner spiser nordmenn i påsken (ca.)?",
+  "Hvilken ukedag starter påskeferien vanligvis i Norge?",
+  "Hva heter den gule brusen mange forbinder med påske i Norge?"
+];
+
+const answers = [
+  "mandler",
+  "skjærtorsdag",
+  "au",
+  "ukjent",
+  "nrk",
+  "storbritannia",
+  "20",
+  "fredag",
+  "solo"
+];
+
+const locations = [
+  [63.58958, 10.07933],
+  [63.59056, 10.08099],
+  [63.59097, 10.08199],
+  [63.59172, 10.08378],
+  [63.59217, 10.08433],
+  [63.59264, 10.08542],
+  [63.59306, 10.08672],
+  [63.59353, 10.08817],
+  [63.59325, 10.08928]
+];
+
+function startGame() {
+  document.querySelector("button").style.display = "none";
+  document.getElementById("status").innerText = "Gå til første post 📍";
+
+  navigator.geolocation.watchPosition(pos => {
+    let lat = pos.coords.latitude;
+    let lon = pos.coords.longitude;
+
+    let target = locations[current];
+
+    let dist = getDistance(lat, lon, target[0], target[1]);
+
+    if (dist < 50 && !answered) {
+      showQuestion();
+      answered = true;
+    }
+  });
+}
+
+function showQuestion() {
+  document.getElementById("quiz").classList.remove("hidden");
+  document.getElementById("question").innerText = "🐣 " + questions[current];
+}
+
+function submitAnswer() {
+  let user = document.getElementById("answer").value.toLowerCase();
+
+  if (user.includes(answers[current])) {
+    points += 10;
+    alert("Riktig! 🎉");
+  } else {
+    alert("Feil 😅");
+  }
+
+  current++;
+  answered = false;
+
+  document.getElementById("quiz").classList.add("hidden");
+  document.getElementById("answer").value = "";
+
+  if (current >= questions.length) {
+    endGame();
+  } else {
+    document.getElementById("status").innerText = "Gå til neste post 📍";
+  }
+}
+
+function endGame() {
+  document.getElementById("result").classList.remove("hidden");
+  document.getElementById("score").innerText = "Du fikk " + points + " poeng 🏆";
+}
+
+function getDistance(lat1, lon1, lat2, lon2) {
+  let R = 6371000;
+  let dLat = (lat2-lat1) * Math.PI/180;
+  let dLon = (lon2-lon1) * Math.PI/180;
+
+  let a = Math.sin(dLat/2) * Math.sin(dLat/2) +
+          Math.cos(lat1*Math.PI/180) * Math.cos(lat2*Math.PI/180) *
+          Math.sin(dLon/2) * Math.sin(dLon/2);
+
+  let c = 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1-a));
+  return R * c;
+}
+</script>
+
+</body>
+</html>
